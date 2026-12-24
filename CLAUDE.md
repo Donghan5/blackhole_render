@@ -133,7 +133,7 @@ Use the following simplified form for implementation:
 void geodesic_deriv(double t, double *state, double *deriv, void *params);
 ```
 
-- Termination condition 1: `r < rs * 0.5` → photon absorbed (black)
+- Termination condition 1: `r < rs` → photon absorbed (black)
 - Termination condition 2: `r > r_max` → photon escaped (sample background)
 
 **Acceptance test**: A photon shot directly at the black hole gets absorbed. A photon shot far away escapes with slight deflection matching the analytic weak-field approximation.

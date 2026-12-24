@@ -7,7 +7,7 @@ A ray tracer in C that draws a black hole with its accretion disk. Light paths a
 1. The camera casts one ray per pixel of an 800x600 image.
 2. Each ray is advanced with a fourth-order Runge-Kutta (RK4) integrator, using the acceleration `-3 * rs * L² / (2 * r⁵)` along the position vector, where `rs` is the Schwarzschild radius and `L` the angular momentum.
 3. The ray ends in one of three ways:
-   - it falls into the black hole, and the pixel is black;
+   - it comes closer than `rs` and falls into the black hole, and the pixel is black;
    - it crosses the accretion disk, and the pixel takes the colour of the disk, which is hotter near the centre;
    - it escapes, and the pixel takes the colour of the background image in that direction.
 

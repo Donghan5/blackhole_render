@@ -3,7 +3,7 @@
 
 /* All distances are in units of rs, the Schwarzschild radius. */
 # define GEODESIC_RS        1.0
-# define GEODESIC_R_ABSORB  (GEODESIC_RS * 0.5)
+# define GEODESIC_R_ABSORB  GEODESIC_RS	/* nothing returns from inside */
 # define GEODESIC_R_MAX     50.0
 
 /* A photon is described by [x, y, z, vx, vy, vz]. */

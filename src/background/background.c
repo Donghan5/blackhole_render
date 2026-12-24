@@ -97,6 +97,8 @@ static t_color	texel(const t_skybox *sky, double u, double v)
 /*
 ** Equirectangular mapping, +y is the north pole:
 **   u = azimuth around the y axis, v = angle from the north pole.
+** The left and right edges of the image do not match, so they are placed at +z,
+** behind the camera.
 */
 t_color	skybox_color(const t_skybox *sky, t_vec3 direction)
 {
@@ -105,7 +107,7 @@ t_color	skybox_color(const t_skybox *sky, t_vec3 direction)
 
 	if (!sky->pixels)
 		return (COLOR_BLACK);
-	azimuth = atan2(direction.x, direction.z);
+	azimuth = atan2(-direction.x, -direction.z);
 	polar_angle = acos(clamp(direction.y, -1.0, 1.0));
 	return (texel(sky, (azimuth + PI) / (2.0 * PI), polar_angle / PI));
 }
