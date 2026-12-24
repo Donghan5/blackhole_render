@@ -1,0 +1,5 @@
+obj/
+blackhole
+test_rk4
+test_geodesic
+test_accretion

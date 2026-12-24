@@ -30,7 +30,7 @@ Run it from the repository root, because the background is loaded from `assets/s
 make test
 ```
 
-This runs unit tests for the integrator, the light paths and the accretion disk. One of the five disk tests currently fails: it expects a hit at radius 5, but the disk now ends at 4.
+This runs unit tests for the integrator, the light paths (including the known deflection and capture limits) and the accretion disk. The tests need neither SDL2 nor libavif.
 
 ## Limitations
 
@@ -45,6 +45,7 @@ This runs unit tests for the integrator, the light paths and the accretion disk.
 | `src/rk4/` | Runge-Kutta integrator |
 | `src/geodesic/` | Light path equations |
 | `src/accretion/` | Accretion disk intersection and colour |
-| `src/background/` | Background image |
+| `src/background/`, `src/color/` | Background image and colour type |
 | `src/camera/`, `src/ray/`, `src/math/` | Camera, rays and vectors |
 | `src/render/` | Main rendering loop |
+| `src/*/test.c`, `src/test/` | Unit tests |

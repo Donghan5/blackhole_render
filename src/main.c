@@ -1,67 +1,73 @@
 #include <SDL2/SDL.h>
 #include <stdio.h>
+#include "background/background.h"
 #include "camera/camera.h"
 #include "render/render.h"
-#include "background/background.h"
 
-#define WIDTH	800
-#define HEIGHT	600
+#define WIDTH			800
+#define HEIGHT			600
+#define FIELD_OF_VIEW	55.0
+#define SKYBOX_PATH		"assets/skybox.avif"
 
-static int	init_sdl(SDL_Window **window, SDL_Surface **surface)
+/* Returns NULL and explains why if there is no usable window. */
+static SDL_Window	*open_window(void)
 {
+	SDL_Window	*window;
+
 	if (SDL_Init(SDL_INIT_VIDEO) != 0)
 	{
 		fprintf(stderr, "Error: SDL_Init failed: %s\n", SDL_GetError());
-		return (0);
+		return (NULL);
 	}
-	*window = SDL_CreateWindow("Black Hole Renderer",
-			SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-			WIDTH, HEIGHT, 0);
-	if (!*window)
-	{
-		fprintf(stderr, "Error: SDL_CreateWindow failed: %s\n", SDL_GetError());
-		SDL_Quit();
-		return (0);
-	}
-	*surface = SDL_GetWindowSurface(*window);
-	return (1);
+	window = SDL_CreateWindow("Black Hole Renderer",
+			SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, WIDTH, HEIGHT, 0);
+	if (window && SDL_GetWindowSurface(window))
+		return (window);
+	fprintf(stderr, "Error: cannot open the window: %s\n", SDL_GetError());
+	if (window)
+		SDL_DestroyWindow(window);
+	SDL_Quit();
+	return (NULL);
 }
 
-static void	event_loop(SDL_Window *window)
+/*
+** The disk lies in the plane z = 0. The camera is 19 units away and looks at
+** the centre, 18 degrees off the axis of the disk, so it sees the disk almost
+** from the front.
+*/
+static void	draw_scene(SDL_Window *window)
 {
-	SDL_Event	e;
+	const t_vec3	position = {0.0, 6.0, 18.0};
+	const t_vec3	target = {0.0, 0.0, 0.0};
+	const t_vec3	up = {0.0, 1.0, 0.0};
+	t_skybox		sky;
 
+	if (!skybox_load(&sky, SKYBOX_PATH))
+		fprintf(stderr, "Warning: no background image, the sky is black\n");
+	render(SDL_GetWindowSurface(window),
+		camera_init(position, target, up, FIELD_OF_VIEW, WIDTH, HEIGHT), &sky);
+	skybox_destroy(&sky);
 	SDL_UpdateWindowSurface(window);
-	while (SDL_WaitEvent(&e))
-		if (e.type == SDL_QUIT || e.type == SDL_KEYDOWN)
-			break ;
+}
+
+static void	wait_for_key(void)
+{
+	SDL_Event	event;
+
+	while (SDL_WaitEvent(&event))
+		if (event.type == SDL_QUIT || event.type == SDL_KEYDOWN)
+			return ;
 }
 
 int	main(void)
 {
 	SDL_Window	*window;
-	SDL_Surface	*surface;
-	t_camera	camera;
-	t_vec3		pos;
-	t_vec3		target;
-	t_vec3		up;
 
-	if (!init_sdl(&window, &surface))
+	window = open_window();
+	if (!window)
 		return (1);
-	/*
-	** Camera placed at ~17° above the equatorial plane, 20 units out.
-	** This angle reveals both the disk's top face and the lensed image
-	** of the bottom face bent over the black hole.
-	*/
-	pos    = (t_vec3){0.0, 6.0, 18.0};
-	target = (t_vec3){0.0, 0.0,  0.0};
-	up     = (t_vec3){0.0, 1.0,  0.0};
-	camera = camera_init(pos, target, up, 55.0, WIDTH, HEIGHT);
-	if (!skybox_init("assets/skybox.avif"))
-		fprintf(stderr, "Warning: skybox not loaded — using black background\n");
-	render(surface, camera);
-	event_loop(window);
-	skybox_destroy();
+	draw_scene(window);
+	wait_for_key();
 	SDL_DestroyWindow(window);
 	SDL_Quit();
 	return (0);

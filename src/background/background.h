@@ -1,24 +1,23 @@
 #ifndef BACKGROUND_H
 # define BACKGROUND_H
 
-# include <SDL2/SDL.h>
-# include "../ray/ray.h"
+# include <stdint.h>
+# include "../color/color.h"
+# include "../math/vec3.h"
 
-typedef struct s_color
+/* The sky around the scene: an equirectangular image, 3 bytes (RGB) per texel. */
+typedef struct s_skybox
 {
-	double	r;
-	double	g;
-	double	b;
-}	t_color;
+	uint8_t	*pixels;	/* NULL when no image is loaded: the sky is black */
+	int		width;
+	int		height;
+}	t_skybox;
 
-/* Load an AVIF skybox image from path. Returns 1 on success, 0 on failure. */
-int		skybox_init(const char *path);
+/* Loads an AVIF image. Returns 1 on success; on failure 0 and an empty sky. */
+int		skybox_load(t_skybox *sky, const char *path);
+void	skybox_destroy(t_skybox *sky);
 
-/* Free the skybox pixel buffer. */
-void	skybox_destroy(void);
-
-/* ray.direction must be normalised before calling */
-t_color	background_color(t_ray ray);
-Uint32	color_to_sdl(t_color color, SDL_PixelFormat *format);
+/* Colour of the sky in a direction, which must be normalised. */
+t_color	skybox_color(const t_skybox *sky, t_vec3 direction);
 
 #endif

@@ -2,9 +2,10 @@
 # define RENDER_H
 
 # include <SDL2/SDL.h>
+# include "../background/background.h"
 # include "../camera/camera.h"
 
-/* Renders the full frame into surface by shooting one ray per pixel. */
-void	render(SDL_Surface *surface, t_camera camera);
+/* Draws the scene, one light ray per pixel. The surface has 32-bit pixels. */
+void	render(SDL_Surface *surface, t_camera camera, const t_skybox *sky);
 
 #endif

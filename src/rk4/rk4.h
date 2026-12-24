@@ -2,25 +2,15 @@
 # define RK4_H
 
 /*
-** Generic 4th-order Runge-Kutta integrator.
-**
-** t_deriv_fn: derivative function pointer.
-**   t      - current affine parameter (lambda)
-**   state  - current state vector (n elements)
-**   deriv  - output: derivative of state at t (n elements, written by f)
-**   params - user data passed through unchanged
+** The equation to solve: writes the derivative of state at time t.
+** params is passed on from rk4_step.
 */
 typedef void	(*t_deriv_fn)(double t, double *state, double *deriv,
 				void *params);
 
 /*
-** rk4_step: advance state by one step dt.
-**   f      - derivative function
-**   t      - current parameter value
-**   state  - state vector (n elements, updated in place)
-**   n      - number of state elements
-**   dt     - step size
-**   params - forwarded to f unchanged
+** Advances state (n values) by one step dt with the classic fourth-order
+** Runge-Kutta method.
 */
 void	rk4_step(t_deriv_fn f, double t, double *state, int n, double dt,
 			void *params);
